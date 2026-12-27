@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07182e">
+<title>Unduh APK Resmi — PAriksa</title>
+<style>
+  :root {
+    --bg: #07182e;
+    --surface: rgba(15, 34, 58, 0.92);
+    --line: rgba(148, 210, 232, 0.18);
+    --text: #eef6fc;
+    --muted: #93abc2;
+    --accent: #22d3ee;
+    --ok: #34d399;
+    --err: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at top, #0d2a4a 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #22d3ee, #0284c7);
+    color: #041322;
+    font-weight: 800;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .field { margin-bottom: 14px; }
+  input {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(6, 18, 34, 0.85);
+    color: var(--text);
+    padding: 0 12px;
+    font-size: 15px;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  button {
+    width: 100%;
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #22d3ee, #0ea5e9);
+    color: #041322;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .msg {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    display: none;
+  }
+  .msg.err { display: block; background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.4); color: #fecdd3; }
+  .msg.ok { display: block; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.4); color: #a7f3d0; }
+  .dl-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ok);
+    color: #04221a;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">P</div>
+    <h1>Unduh PAriksa</h1>
+    <p class="sub">Verifikasi undangan resmi proyek. Nomor WA harus cocok dengan daftar tim SE. Nama &amp; NIK KTP dicatat untuk jejak distribusi APK.</p>
+    <form id="dl-form" novalidate>
+      <div class="field">
+        <label for="dl-token">Token Undangan</label>
+        <input id="dl-token" type="text" placeholder="PRK-XXXXXXXXXXXXXXXX" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="dl-phone">Nomor WhatsApp Terdaftar</label>
+        <input id="dl-phone" type="tel" placeholder="08xxxxxxxxxx" autocomplete="tel" required>
+      </div>
+      <div class="field">
+        <label for="dl-name">Nama Lengkap (sesuai KTP)</label>
+        <input id="dl-name" type="text" placeholder="Nama lengkap" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="dl-nik">Nomor KTP / NIK (16 digit)</label>
+        <input id="dl-nik" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit angka NIK" autocomplete="off" required>
+      </div>
+      <button type="submit" id="dl-btn">Unduh</button>
+    </form>
+    <div id="dl-msg" class="msg"></div>
+  </main>
+<script>
+(function () {
+  var ENDPOINT = 'https://qywqxcvnlehmiqrkpwdd.supabase.co/functions/v1/download-apk';
+  var SB_PUBLISHABLE_KEY = 'sb_publishable_Trk4jYTk3nI93sFtmWO6Tg_-ps4vYLq';
+  var params = new URLSearchParams(window.location.search);
+  var tokenEl = document.getElementById('dl-token');
+  if (params.get('t') && tokenEl) tokenEl.value = params.get('t').toUpperCase();
+
+  var form = document.getElementById('dl-form');
+  var msgEl = document.getElementById('dl-msg');
+  var btn = document.getElementById('dl-btn');
+
+  function show(cls, html) {
+    msgEl.className = 'msg ' + cls;
+    msgEl.innerHTML = html;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var token = (document.getElementById('dl-token').value || '').trim().toUpperCase();
+    var phone = (document.getElementById('dl-phone').value || '').trim();
+    var name = (document.getElementById('dl-name').value || '').trim();
+    var nik = (document.getElementById('dl-nik').value || '').replace(/\D/g, '');
+    if (!token || !phone) { show('err', 'Token undangan dan Nomor WA wajib diisi.'); return; }
+    if (name.length < 3) { show('err', 'Nama lengkap sesuai KTP wajib diisi.'); return; }
+    if (!/^\d{16}$/.test(nik)) { show('err', 'Nomor KTP (NIK) wajib 16 digit angka.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Memproses...';
+    msgEl.className = 'msg';
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SB_PUBLISHABLE_KEY,
+        'Authorization': 'Bearer ' + SB_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({ token: token, phone: phone, downloaderName: name, nikKtp: nik })
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: 'Respons server tidak valid.' }; });
+    }).then(function (res) {
+      btn.disabled = false;
+      btn.textContent = 'Unduh';
+      if (!res || !res.ok || !res.downloadUrl) {
+        show('err', (res && res.error) ? String(res.error).replace(/[<>&]/g, '') : 'Verifikasi gagal.');
+        return;
+      }
+      var safeUrl = String(res.downloadUrl).replace(/"/g, '&quot;');
+      show('ok', 'Verifikasi berhasil. Tautan unduh berlaku 5 menit.<br>' +
+        '<a class="dl-link" href="' + safeUrl + '" rel="noopener">Unduh APK</a>');
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Unduh';
+      show('err', 'Gagal menghubungi server. Periksa koneksi internet Anda.');
+    });
+  });
+})();
+</script>
+</body>
+</html>
